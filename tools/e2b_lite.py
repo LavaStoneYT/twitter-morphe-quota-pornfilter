@@ -14,6 +14,12 @@ def create(template="base", timeout=900, metadata=None):
     st,j=api("/sandboxes", {"templateID":template,"timeout":timeout,"metadata":metadata or {}})
     if st!=201: raise RuntimeError(f"create failed {st}: {j}")
     return j
+def get(sid):
+    st,j=api(f"/sandboxes/{sid}"); return j if st==200 else {}
+def sandbox(purpose):
+    s=find(purpose)
+    if not s: return None,None
+    d=get(s["sandboxID"]); return s["sandboxID"], d.get("envdAccessToken")
 def list_running():
     st,j=api("/sandboxes?state=running"); return j if st==200 else []
 def set_timeout(sid, seconds): return api(f"/sandboxes/{sid}/timeout", {"timeoutS":seconds})
